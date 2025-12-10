@@ -1,0 +1,760 @@
+VBMSD-358588: Solution Document to Support ECM-L
+Instance in the Secure Enclave for Federal Tax Information
+(FTI) Letters
+         Introduction
+         What Problem Needs to be Solved?
+         Business Needs
+         Technical Needs
+         Summary and Recommendations
+                  Recommendations
+         Solution Space and Discussion
+                  Gap Analysis
+         Use Case View
+                  Capability Viewpoint Vision (CV-1) (VASI Description)
+                  Capability Viewpoint Taxonomy (CV-2)
+                  Use Cases
+                           Main Actors
+                           System/Tenant/Application Description
+                           Main User Functions (Use Cases)
+                  Primary Systems High Level Operational Viewpoint (OV-1)
+         Logical View
+                  Systems Interface Description (SV-1)
+                           Component References Table
+                  Services Context (SvcV-1) (VASI APIs)
+         Data Models
+                  Conceptual Data Viewpoint Model (DIV-1)
+                  Logical Data Viewpoint Model (DIV-2)
+                  Physical Data Viewpoint Model (DIV-3)
+         Process View (Business Process Model)
+                  Main Business Process Model (OV-6d)
+                           FTI ECM-L High Level Process
+                           FTI ECM-L Automated Process
+                           FTI ECM-L Manual Process - Draft Creation
+                           FTI ECM-L Manual Process - Final Letter Creation
+                  Process Sequence - Systems Event-Trace Description (SV-10c)
+         Implementation View
+                  Primary System Technologies (SV-9) (VASI Technology Components)
+         Deployment View
+                  Environment Mapping
+                  System Configuration
+                  System Monitoring and Metrics
+                  System Logging and Auditing
+                  Security Strategy
+
+
+Solution Metadata
+
+  Name                                       Value
+
+  Solution Status                           DRAFT
+
+  Solution Type                             NEW TENANT
+
+  Recommended Tenant                        ECM-L Secure Enclave
+
+  Recommended BIP Tenant Namespace          TBD ECM-L
+
+  Recommended BIP Tenant App(s)             bip-ecml-letter-manager
+
+                                            bip-ecml-letter-manager-mfe-ui
+
+                                            bip-ecml-svc
+
+                                            bip-ecml-mfe-root-ui
+
+                                            bip-ecml-template-manager
+
+                                            bip-ecml-template-manager-mfe-ui
+
+  Sponsoring organization                   OIT
+  Number of users                                15,001 - 30,000
+
+  Estimated Monthly Cost                         TBD
+
+  Privacy                                        WIll handle FTI, must comply with IRS 1075 requirements
+
+  Will need 508 Compliance                       Yes - FTI Letter Manager UI
+
+  Deployment date                                TBD
+
+
+
+
+Introduction
+The Department of Veterans Affairs (VA) is modernizing its correspondence management processes by adopting the Enterprise Correspondence
+Management - Letters (ECM-L) platform as the new standard for creating and managing official communications. This modernization effort is designed to
+streamline operations, improve compliance, and enhance the protection of sensitive information for Veterans and Claimants. As part of this transition, it is
+essential to ensure that all federal regulatory requirements, especially those concerning the handling of Federal Tax Information (FTI), are fully met within
+the new ECM-L environment.
+
+This solution document outlines and describes the target architecture for the FTI letter generation process, detailing how the ECM-L platform will be
+integrated to support the creation of Federal Tax Information (FTI) letters through both manual and automated workflows.
+
+
+
+What Problem Needs to be Solved?
+Currently, certain VA correspondence involves Federal Tax Information (FTI), which is subject to strict security and compliance standards as outlined in
+IRS 1075 and Internal Revenue Code 6103. Legacy letter creation systems provide the secure environments necessary to handle and store FTI in
+accordance with these regulations, but these systems are scheduled for decommissioning.
+
+The problem to be solved is how to enable ECM-L to securely support the creation, handling, and storage of FTI correspondence. Without a secure
+enclave instance of ECM-L that meets all federal requirements, the VA risks non-compliance with federal mandates, potential data breaches, and the
+exposure of sensitive information belonging to Veterans and Claimants. Addressing this issue is critical to maintaining regulatory compliance, safeguarding
+sensitive data, and ensuring a seamless transition from legacy systems without service disruption.
+
+
+
+Business Needs
+ Is this a defect or an          Enhancement
+ enhancement?
+
+ Who reported the need?          Office of Information & Technology (OIT)
+
+ When was the need               FY25Q3
+ noticed?
+
+ When did/will it become a       FY26Q1
+ problem?
+
+ Is there an existing              CPPLM-386 - Getting issue details...
+ Requirement? Strategic                                                     STATUS
+ Objective?
+
+ What existing resources,
+ tickets, emails, etc. might            VBMSD-358588 - Getting issue details...
+ serve to better understand                                                          STATUS
+ the problem?                         Non-FTI ECM-L Solution Document: https://confluence.devops.va.gov/x/KoKwDg
+
+
+ What business processes         FTI Data, FTI Document Generation, FTI Document Storage and Retrieval
+ are involved?
+
+ Who is the business owner
+ for the impacted systems or          Jeff Boutet
+ processes?                           Brian Steege
+                                      Peter Grazaitis
+                                      Kevin Stainback
+
+
+ Who are the business
+ decision makers for solving          Justin Hatfield
+ the problem?
+What is the historical               Enterprise Correspondence Management - Letters (ECM-L) will replace the current letter generation functionalities of the
+context? How did we get              Legacy Correspondence Management tool (Letters DocGen). For the VA to fully transition from Legacy Correspondence
+where we are?                        Management, ECM-L must have the capability to handle FTI data and letters. The handling and creation of FTI letters
+                                     requires a high-level secure environment (BIP Secure Enclave) that is in compliance with Internal Revenue Code (IRC)
+                                     6103 and Internal Revenue Service (IRS) 1075.
+
+What happens to the                  The VA will not be able to fully transition from Legacy Correspondence Management since ECM-L would not have the
+business stakeholders if             ability to handle FTI data and letters.
+nothing is done?
+
+Of the various aspects of            Critical flaws:
+this problem, which of them
+does the business consider                ECM-L does not currently have a design to integrate the capability to handle FTI data and letters.
+as critical flaws? Which are
+nice-to-have changes?
+
+
+
+
+Technical Needs
+Describe the problem in technical          The VA needs to establish a secure instance of ECM-L Letter Manager within a Secure Enclave to handle Federal
+terms                                      Tax Information (FTI) in compliance with IRS 1075 and IRC §6103. Legacy letter-creation applications currently
+                                           manage FTI correspondence, but these are scheduled for decommissioning. A new secure, compliant ECM-L
+                                           environment is required to manage, store, and create FTI correspondence while maintaining the security and audit
+                                           controls mandated by federal regulations.
+
+What are the architectural
+components in the problem's                     Letter Manager deployed in FTI-DEV Secure Enclave
+context?                                        Template Manager with FTI File Repository (FFR) integration
+                                                Resource Manager
+                                                ECM-L core services (message bus, auth, config)
+                                                FTI File Repository (FFR) / secure storage
+                                                Secure Enclave infrastructure
+                                                Logging/audit pipeline, monitoring, and compliance tooling
+
+
+What are the integration points
+that might be impacted by this                  Line-of-Business (LoB) APIs that produce/consume FTI-related correspondence
+problem?                                        Legacy FTI letter-creation systems (decommission path)
+                                                Veteran/Claimant data sources (identity, tax-related attributes)
+                                                IRS/Compliance reporting or audit interfaces
+                                                Authentication/Authorization (SSO, IAM) integrated with enclave access controls
+                                                Template and resource management workflows that reference FTI artifacts
+
+
+What technologies are involved?
+                                                ECM-L stack: Spring Boot, React, Kafka, iText, Lexical
+                                                Secure Enclave platform: AWS GovCloud or equivalent isolated VPCs
+                                                Secure storage: encrypted S3 (FFR)
+                                                Logging/audit: centralized, immutable logs
+                                                Session controls: timeout/auto-terminate, warning banners, CSP/secure headers
+
+
+Is this related to already-stated          Yes. Legacy FTI letter-creation applications represent technical debt and security risk. This initiative directly
+technical debt?                            addresses the modernization and consolidation of correspondence management to reduce technical debt and
+                                           decommission outdated systems.
+
+If the problem is with a                   ECM-L was selected as the VA standard for correspondence creation and management enterprise-wide. The
+technology, what were the                  extension to FTI leverages the proven ECM-L architecture while adding Secure Enclave isolation to meet federal
+reasons for using this technology          compliance mandates for FTI handling (IRS 1075, IRC §6103).
+in the first place?
+
+Has an attempt been made before            No. Legacy applications have been the de facto solution for FTI handling due to their existing secure
+to fix the problem?                        environments. This is the first initiative to modernize FTI correspondence management within a standardized
+                                           enterprise platform (ECM-L) while maintaining required security posture.
+
+Did it fail or did it just not finish?     N/A. This is a new initiative with no prior attempts.
+
+Who are the technical PoCs for             N/A. This is a new initiative. However, primary stakeholders include: Jeff Boutet, Brian Steege, Peter Grazaitis,
+that attempt?                              Kevin Stainback (Product Owners).
+
+What components are impacted
+by this problem?                                All VA correspondence involving FTI
+                                                Letter Manager tenant & workflows that will be migrated to the enclave
+                                                Template and Resource Manager behaviors where templates reference FTI storage (FFR)
+                                                Downstream audit, reporting, and compliance tooling
+                                                Legacy systems slated for decommissioning
+ Are there current mitigations that    Partial. Legacy applications currently provide FTI security controls, but they are outdated and scheduled for
+ help alleviate the impact of the      decommissioning. Current mitigations are insufficient long-term; the ECM-L FTI solution is required to maintain
+ problem?                              compliance during and after legacy application shutdown.
+
+ What are the technical                Depends on: Secure Enclave infrastructure provisioning; FTI File Repository (FFR) system availability; Line of
+ dependencies for this? What does      Business API specifications for FTI data; IRS compliance framework documentation (1075, §6103); ECM-L core
+ this depend on? What depends on       platform stability.
+ it?
+                                       Depended upon by: Legacy FTI application decommissioning; VA standardization of correspondence
+                                       management; Future FTI-related LoB integrations.
+
+ Based on the SV-1 and SV-9            TBD - Requires detailed architecture definition (SV-1), technology stack confirmation (SV-9), and AWS Pricing
+ generated what is estimated           Calculator estimation. Cost drivers include: Secure Enclave compute/storage, FTI File Repository infrastructure,
+ monthly cost for this new service?    enhanced logging/auditing, compliance monitoring, and redundancy/disaster recovery requirements. Estimation
+ Upload estimate of resources          deferred to architecture and implementation phases.
+ from the AWS Pricing Calculator
+
+
+
+
+Summary and Recommendations
+Recommendations
+
+Solution Space and Discussion
+
+
+Gap Analysis
+
+
+
+Use Case View
+Capability Viewpoint Vision (CV-1) (VASI Description)
+Capability Viewpoint Taxonomy (CV-2)
+
+
+
+
+Use Cases
+The following diagram visually represents the interactions between users, or actors, and the system. The diagram illustrates the functional requirements of
+the system.
+Main Actors
+The following table describes the actors listed in the diagram above. An actor is user in the scope of this architecture and can be a human user or a
+"system actor" as appropriate. For FTI, all actions on FTI data must occur within the Secure Enclave, require proper clearance, and are subject to
+heightened audit, access logging, session timeouts, and IRS 1075 compliance.
+
+  Name       System       Description
+
+ Line of    Resource     A User with the requisite roles and permissions to manage Resources and Connection Configurations. For FTI: Must have FTI
+ Busines    Manager      clearance; all actions on FTI resources are logged and subject to audit.
+ s
+ Adminis
+ trator
+
+ Line of    Template     A User that manages Workflows, including creating, modifying, and retiring Workflows, configuring them with Key Parameters,
+ Busines    Manager      and aligning Full Templates to them. For FTI: FTI-related workflows must enforce IRS 1075 security controls.
+ s
+ Adminis
+ trator
+
+ Change     Template     A User that manages Templates through Changesets, including creating, updating/modifying, testing, recalling, and cancelling
+ set        Manager      Changesets, to facilitate the publication and/or retirement of one or more Template Versions. This user can interact with and
+ Editor                  manage Template Versions, File Versions and Retirement Actions in a Changeset, allowing for them to create (specifying a
+                         Template's content and configuration), read, update, test, cancel, and retire specific Template Versions. This user can also add
+                         Labels to Templates. For FTI: Only users with FTI access may edit FTI-related templates; all changes are logged and auditable;
+                         FTI templates are stored in the Secure Enclave.
+
+ Change     Template     A User responsible for Approving, Scheduling, and Publishing Changesets. Changesets can contain Template Versions, File
+ set        Manager      Versions and Retirement Actions. When a Changeset Publisher Approves a Changeset all contents are APPROVED. For
+ Publish                 FTI: Publishing FTI templates triggers additional audit and compliance checks.
+ er
+ Line of       FTI ECM-     External systems that interact with the ECM-L ecosystem to conduct automated operations such as sending out correspondence
+ Busines       L API        without user intervention. For FTI: Only enclave-approved systems may access FTI data; all interactions are encrypted, logged,
+ s                          and monitored.
+ System
+ Actor
+
+ FTI           FTI          A user with the ability to Finalize Letter Instances in the Letter Manager. For FTI: Finalizing FTI letters locks data in the secure
+ Letter        Letter       enclave; triggers audit trail.
+ Finalizer     Manager
+
+ FTI           FTI          A user with the ability to create, read, update, and delete Letter Instances in the Letter Manager. For FTI: Access to FTI letters is
+ Letter        Letter       restricted; actions logged and require session timeouts.
+ Editor        Manager
+
+ FTI           FTI          A user with the ability to view list of Letter Instances, Letter Instance Data, and the Rendered PDF in the Letter Manager. For
+ Letter        Letter       FTI: May only view FTI data with appropriate permissions and within the secure enclave.
+ Viewer        Manager
+
+
+System/Tenant/Application Description
+The following table describes each system/tenant/application (rectangles) listed in the diagram above.
+
+  System          Description
+  Name
+
+ Resource        The tool that allows users to create and manage Resources and Connection Configurations. For FTI: Only manages FTI resources inside
+ Manager         the Secure Enclave; integrates with FTI File Repo for secure storage; all actions are logged and monitored for compliance.
+
+ Template        The tool used to manage Changesets, Workflows, Labels and Templates. For FTI: Templates with FTI content are managed and stored
+ Manager         only in the Secure Enclave, with audit logs and additional security controls per IRS 1075.
+
+ FTI ECM-        The FTI ECM-L API is the outward face of the ECM-L system and allows for external system actors to interact with the ECM-L system in
+ L API           lieu of a human actor directly interacting with one of the individual components. For FTI: Only accessible by enclave-approved systems; all
+                 FTI API calls are logged, monitored, and encrypted; no external (non-enclave) access to FTI data.
+
+ FTI Letter      The tool used to manage FTI Letter Instances. For FTI: Letter Instances containing FTI can only be created, modified, finalized, or viewed
+ Manager         within the Secure Enclave, and are stored in the FTI File Repo; actions are logged and access requires proper clearance.
+
+
+Main User Functions (Use Cases)
+The following table describes each of the use cases (ovals) in the diagram above.
+
+  Actor        System      Ability     Details
+  (s)
+
+ Line of      Resource    Manage      The Line of Business Administrator is able to create, modify, retire, and delete Resources (Data/File). The Line of Business
+ Busines      Manager     Resource    Administrator will need to be able to view the list of AVAILABLE Connection Configurations to create Resources. For FTI: FTI
+ s                                    resources require additional access controls, audit logging, and must reside inside the Secure Enclave and/or FTI File Repo.
+ Administ
+ rator        Template    Manage    The LOB Admin accesses the Template Manager system and is able to create, modify, and retire Workflows, and add Workflow Key
+              Manager     Workflows Parameters as well as align Full Templates to those Workflows. For FTI: Workflows handling FTI are only available in the Secure
+                                    Enclave and require compliance with IRS 1075; all actions logged.
+
+ Change       Template    Manage    The Changeset Editor accesses the Template Manager to create, modify, and retire Templates. This includes the ability to add or
+ set          Manager     Templates remove Resources for a Template. The Changeset Editor also has the ability to add Inputs to a Template and format the values, as
+ Editor                             well as add conditional Restrictions to a Template. For FTI: Only FTI-cleared users can handle FTI templates; all changes logged,
+                                    and templates stored in the Secure Enclave.
+
+                          View List The Changeset Editor is able to get a full list of all Templates and their respective Versions, for the Line of Business they are working
+                          of        in. For FTI: FTI templates visible only to authorized users within the enclave.
+                          Templates
+
+                          Manage      The Changeset Editor is able to manage, via a Changeset, different types of Files, such as PDFs that can be used as an Attachment
+                          Files       and Images, that could be inserted into the content of a Template. For FTI: FTI files are only stored in the FTI File Repo, with access
+                                      controls and encryption.
+
+                          View List   The Changeset Editor is able to get a full list of all Files and their respective Versions, for the Line of Business they are working in. Fo
+                          of Files    r FTI: FTI files only visible to authorized users within the enclave.
+
+                          Manage      The Changeset Editor accesses the Template Manager system and is able to create, modify, retire, and delete Template Labels, and
+                          Labels      add Labels to Templates. For FTI: FTI-specific labels may be required for classification and tracking compliance status.
+
+                          Manage      A Changeset Editor is able to create, test, and cancel Changesets. For FTI: All FTI Changeset activity is logged and auditable;
+                          Changes     session timeouts enforced.
+                          ets
+
+ Change Template          Approve     Once a Changeset is in "READY FOR APPROVAL" state, a user with the Changeset Publisher role can Approve the Changeset.
+ set       Manager        Changes     Changesets can contain Template Versions, File Versions and Retirement Actions. When a Changeset Publisher Approves a
+ Publisher                ets         Changeset all contents are APPROVED. For FTI: Approval triggers compliance checks and audit logs; only FTI-cleared users can
+                                      approve FTI-related changesets.
+                        Schedule    The Changeset Publisher is able to Schedule Publication of the Changeset immediately or in the future. For FTI: Publication of FTI
+                        Changes     content follows additional review steps; scheduling is logged.
+                        ets
+
+ Line of     FTI ECM-   Get List    A Line of Business System Actor is able to get Letter Instances based on a given Workflow and Key Parameters. For FTI: Only
+ Busines     L API      of Letter   enclave-approved systems may make this call; all queries logged and encrypted.
+ s                      Instances
+ System
+ Actor                  Get         A Line of Business System Actor is able to get the Letter Instance as a JSON object. For FTI: Only available to systems in the
+                        Letter      Secure Enclave; all data is encrypted in transit and at rest.
+                        Instance
+                        as Data
+
+                        Create      A Line of Business System Actor is able to create a Letter Instance. For FTI: FTI letter creation only permitted from enclave-approved
+                        Letter      systems; audit and access logs enforced.
+                        Instance
+                        (s)
+
+                        Fast        A Line of Business System Actor creates a Letter Instance and "fast tracks" it through the Letter Instance lifecycle, through
+                        Track       Finalization. This makes use of the same operation as the "Create Letter Instance(s)" use case but passing in an optional
+                        Letter      "autoFinalize" flag. For FTI: Fast track operations for FTI letters require additional audit and session controls.
+                        Instance
+                        (s)
+
+                        Update      A Line of Business System Actor has the ability to make modifications to a Letter Instance(s). For FTI: Modifications logged and only
+                        Letter      permitted from within the Secure Enclave.
+                        Instance
+                        (s)
+
+                        Finalize    A Line of Business System Actor has the ability to Finalize a Letter Instance(s). For FTI: Finalization locks the FTI data; audit trail
+                        Letter      required.
+                        Instance
+                        (s)
+
+                        Delete      A Line of Business System Actor has the ability to soft delete a Letter Instance(s). For FTI: Deletion of FTI letters is logged and may
+                        Letter      require additional review.
+                        Instance
+                        (s)
+
+                        Render      A Line of Business System Actor is able to Render a Letter Instance as a PDF. For FTI: Rendered PDFs stored only in FTI File
+                        Letter      Repo; access and download require enclave clearance.
+                        Instance
+                        (s) as
+                        PDF
+
+ FTI         Letter     Finalize    The FTI Letter Finalizer has the ability to Finalize a Letter Instance. Finalizing the Letter freezes its content and makes it immutable /
+ Letter      Manager    Letter      unchanging. For FTI: Finalization locks the FTI data in secure storage and triggers audit logging.
+ Finalizer              Instance
+                        (s)
+
+ FTI         Letter     View        The FTI Letter Viewer has the ability to view Read-Only Letter Instance Data. For FTI: FTI data viewable only by authorized users in
+ Letter      Manager    Letter      the Secure Enclave; access logged.
+ Viewer                 Instance
+                        (s) Data
+
+                        Render      The FTI Letter Viewer is able to Render a Letter Instance as a PDF. For FTI: FTI PDFs are only rendered and viewable within the
+                        Letter      Secure Enclave.
+                        Instance
+                        (s) as
+                        PDF
+
+                        View List   The FTI Letter Viewer is able to view a List of available Letter Instances. For FTI: Lists containing FTI letters are filtered by clearance
+                        of Letter   and access is logged.
+                        Instance
+                        (s)
+
+ FTI         Letter     Manage      The FTI Letter Editor has the ability to create, read, update, and delete a Letter Instance. For FTI: All activity on FTI letters is logged
+ Letter      Manager    Letter      and restricted to the Secure Enclave; session timeout and access control policies enforced.
+ Editor                 Instance
+                        (s)
+
+
+
+Primary Systems High Level Operational Viewpoint (OV-1)
+The diagram illustrates the primary systems and operational flow for FTI ECML deployed within the BIP Secure Enclave, separating clear and secure
+environments to ensure IRS 1075 / IRC §6103 compliance. The clear environment (ECML) contains Template Manager and Resource Manager, which
+provide metadata and data-source pointers to the enclave via controlled queries, keeping nonFTI template work outside the secure boundary.
+
+The Secure Enclave houses the FTI ECML tenant, with the FTI Letter Manager Service as the central processor. It receives letter creation requests via two
+enclave-resident interfaces: the FTI ECML API for system automation and the FTI Letter Manager UI for human workflows. The service applies mandatory
+FTI security controls, generates letter PDFs, and stores them in the FTI File Repository (FFR) using encrypted, enclave-restricted access.
+
+Upstream systems initiate workflows in two ways: ADG programmatically triggers automated FTI letter generation via the API, while VBMSCore enables
+human users to launch the UI for manual letter creation and review. BSS provides authentication and access control for all user interactions. This
+architecture consolidates FTI letter workflows under the ECML standard while maintaining strict isolation, compliance controls, and immutable audit trails
+required for Federal Tax Information handling.
+ Gray Rectangle = External resource to resource being documented
+
+ White Rectangle = Internal resource to resource being documented
+
+
+
+
+The table below describes the lines and arrows in the diagram above:
+
+  System A and VASI ID             System B and VASI ID         Interaction Description
+
+ FTI ECM-L: FTI Letter            ECM-L: Template              FTI Letter Manager Service retrieves Template data from the ECM-L Letter Manager
+ Manager Service                  Manager #3506                application residing in BIP Proper.
+
+ FTI ECM-L: FTI Letter            ECM-L: Resource              FTI Letter Manager Service retrieves non-FTI Letter data from the ECM-L Resource
+ Manager Service                  Manager #3506                Manager application residing in BIP Proper.
+
+ FTI ECM-L: FTI Letter            FTI File Repository (FFR)    FTI Letter Manager Service stores FINALIZED FTI Letters in FFR.
+ Manager Service                  #3014
+
+ FTI ECM-L: FTI ECM-L API         FTI ECM-L: FTI Letter        FTI ECM-L API calls FTI Letter Manager Service to automatically create and finalize FTI
+                                  Manager Service              Letters using batch Letter data from ADG.
+
+ FTI ECM-L: FTI Letter            FTI ECM-L: FTI Letter        FTI Letter Manager UI calls FTI Letter Manager Services to create and finalize FTI
+ Manager UI                       Manager Service              Letters manually generated by VBMS users.
+
+ FTI ECM-L: FTI Letter            Benefits Security Service    FTI Letter Manager UI authenticates users with BSS.
+ Manager UI                       (BSS) #2985
+
+ VBMS-Core #3356                  FTI ECM-L: FTI Letter        VBMS-Core launches FTI Letter Manager UI when a user needs to manually generate
+                                  Manager UI                   FTI Letters.
+ Automated Document                FTI ECM-L: FTI ECM-L          ADG sends batch Letter data to FTI ECM-L API for automated Letter generation.
+ Generator (ADG) #3000             API
+
+
+
+
+Logical View
+Systems Interface Description (SV-1)
+The diagram depicts the systems interfaces and data flows for FTI ECML, showing how clear environment components (ECML) interact with the secure
+enclave (FTI ECML) to support FTI letter creation and management while maintaining compliance boundaries.
+
+Clear Environment Components operate outside the enclave and provide shared services to the enclave via controlled APIs. Template Manager and
+Resource Manager each expose both REST APIs and user interfaces (Template Manager UI and Resource Manager UI) that allow teams to create, test,
+and manage templates and resources without FTI data exposure. These components are backed by an Oracle database and publish change events to
+Kafka, enabling loosely-coupled updates across the platform. The dotted lines indicate MFE (Micro Frontend) dependencies, showing how UI components
+may be composed or referenced by downstream systems.
+
+Secure Enclave Components are isolated within the BIP Secure Enclave and handle all FTI data processing and storage. The FTI Letter Manager Service
+is the core processor, with its own FTI ECML API endpoint that receives letter creation and finalization requests from upstream systems (VBMS-Core UI
+and ADG-Service). The FTI Letter Manager also exposes a UI (FTI Letter Manager UI) for human users to interact with FTI correspondence workflows
+within the secure boundary. The FTI Letter Manager reads from and writes to a dedicated FTI ECML Oracle database and S3 bucket (FTI ECML S3
+Bucket) for persistent data and artifact storage. Generated letter PDFs and FTI artifacts are stored in the FTI File Repository (FFR), which is accessible
+only through enclave-restricted channels.
+
+Cross-Boundary Interactions use dotted lines to represent controlled information flow across the enclave boundary. Template and Resource metadata
+flows from the clear environment APIs into the enclave so the FTI Letter Manager can reference template definitions and resource pointers without
+exposing actual FTI data. The FTI ECML Manager API is the primary interface through which external systems (VBMS-Core UI and ADG-Service) trigger
+FTI letter workflows, with all requests validated and logged before processing.
+
+This architecture ensures that FTI data, processing, and storage remain isolated within the enclave while allowing operational teams to manage shared
+templates and resources in the clear environment, supporting both automated (ADG) and human-driven (VBMS-Core) FTI correspondence workflows.
+
+
+
+
+ Gray Rectangle = External resource to resource being documented
+
+ White Rectangle = Internal resource to resource being documented
+
+
+Component References Table
+ Name       Description                                                                                                                               Ports       Protocols
+
+FTI        Core orchestration layer for enterprise letter/resource/template operations (nonFTI) and aggregation of Manager APIs. Resides in          443 /       REST/JSON
+ECM-L      BIP Proper outside the Secure Enclave; provides foundational endpoints used by tenant UIs and services. Does not directly                 8443        over
+Service    process FTI payloads but brokers metadata (templates, workflows) consumed by enclave services. Supports OAuth2/SAML for                               HTTPS,
+           upstream consumers and enforces boundary controls when enclave calls request template metadata.                                                       OAuth2
+                                                                                                                                                                 /SAML
+
+Resourc    Manages reusable resource definitions (nonFTI data references, parameter sets, content fragments) for letter generation. Supplies         8080 /      REST/JSON
+e          data-source metadata to enclave without exposing FTI values. Publishes change events (e.g., resource version updates) via Kafka           8443        over
+Manager    to keep Letter Manager caches coherent.                                                                                                               HTTPS,
+                                                                                                                                                                 JDBC to DB
+
+Resourc    Microfrontend (MFE) for admin / business users to create and version resources. Operates solely in clear environment; enforces            443         HTTPS
+e          RBAC distinct from enclave roles (Editor/Finalizer/Viewer).                                                                                           (SPA),
+Manager                                                                                                                                                          REST to
+UI                                                                                                                                                               Resource
+                                                                                                                                                                 Manager API
+
+Templat    Manages letter templates, versions, rendering metadata, and workflow associations. Currently stores FTI template metadata in BIP          8080 /      REST/JSON
+e          Proper ECML DB. Exposes controlled API consumed by enclave Letter Manager to fetch template definition during automated                   8443        over HTTPS
+Manager    (ADG) and manual flows.
+
+Templat    MFE for template creation, maintenance, retirement, and workflow binding (e.g., adding FTI templates + associating FFR storage).          443         HTTPS
+e          Used by LoB Admin to set up FTI workflows before automated or manual letters run.                                                                     (SPA),
+Manager                                                                                                                                                          REST to
+UI                                                                                                                                                               Template
+                                                                                                                                                                 Manager
+
+FTI        Enclaveresident service handling all FTI letter instance lifecycle: draft creation, finalization (auto or manual), PDF rendering, event   8443      REST/JSON
+Letter     emission (DraftCreated, LetterFinalized, LetterStored), and secure storage invocation. Implements template lookup calls outbound          (enclave) over
+Manager    to Template Manager API (metadata only, no FTI leakage). Enforces IRS 1075 controls (session, banner, least privilege). Handles                     HTTPS, S3
+           correlation IDs (workflowId + returned event identifier to ADG). Performs retry logic on transient failures prior to emitting failure               API
+           events.
+
+FTI        Enclave MFE presenting manual FTI workflows: create draft, edit/view draft PDF, review/approve (Finalizer role), finalize/store.          443        HTTPS
+Letter     Supports roles: Editor (draft), Finalizer (approve/reject), Viewer (read-only). All FTI data entry occurs here; draft data never leaves   (internal) (SPA),
+Manager    enclave.                                                                                                                                             REST to FTI
+UI                                                                                                                                                              Letter
+                                                                                                                                                                Manager
+
+FTI        Secure Enclave relational store for nonfinalized FTI letter instances (draft state), letter metadata, workflow execution state, and       1521        Oracle Net
+ECM-L      auditing pointers prior to finalization. Segregated from BIP Proper DB to ensure no FTI payloads exist outside enclave.                               /TCP, SQL
+Databas                                                                                                                                                          over JDBC
+e
+(Oracle)
+
+FTI        Secure object storage (enclaverestricted) for finalized letter instance payloads (JSON/XML), ancillary artifacts, and intermediate        443         S3 REST
+ECM-L      render data prior to PDF persistence. Encrypted with enclave KMS/HSM keys.                                                                            API
+S3                                                                                                                                                               (HTTPS),
+Bucket                                                                                                                                                           AWS IAM
+(FTI)                                                                                                                                                            auth
+
+Kafka      Event backbone for publishing/consuming letter lifecycle events: LetterDraftCreatedEvent, LetterInstanceFinalizedEvent,                   9092        Kafka
+(BIP       LetterStoredEvent, Failure events. Used by ADG to correlate asynchronous processing (API returns event ID; ADG listens for                (typical)   protocol
+messagi    matching event). TLSenabled; partitions segregated for FTI topics; supports replay for audit.                                                         (TCP), TLS-
+ng)                                                                                                                                                              enabled
+
+FTI File   The Federal Tax Information (FTI) File Repository is a tenant of the BIP Secure Enclave environment that implements the                   443         REST
+Repo       safeguards necessary for housing FTI in the cloud. The FFR provides a safeguarded repository to store FTI data to be used in                          /HTTPS
+#3014      claims processing.
+
+Line of    External LoB backend (e.g., ADG) consuming Manager APIs for automated FTI letter creation (autoFinalize=true). Sends                      443         REST/JSON
+Busines    workflowId and FTI data payload; correlates response event ID with Kafka listener for completion or failure handling (retry or                        over
+s          intervention).                                                                                                                                        HTTPS,
+Service                                                                                                                                                          OAuth2
+                                                                                                                                                                 /Bearer
+
+Line of    External LoB UI launching manual FTI workflows (e.g., VBMS Core triggers FTI Letter Manager UI). Handles user navigation and              443         HTTPS
+Busines    initial authentication; delegates FTI data entry entirely to enclave UI.                                                                              (SPA),
+s UI                                                                                                                                                             REST to
+                                                                                                                                                                 LoB Service
+                                                                                                                                                                 /ECM-L
+
+FTI        Logical aggregation of FTI-specific manager endpoints (Template fetch, Resource metadata, Letter instance creation/finalization).         443         REST/JSON
+ECM-L      Exposes autoFinalize flag for automated flows; returns event correlation identifier. Enforces auth (OAuth2) + enclave policy, audits                  over
+Manager    each request, and rate limits external automation to protect enclave resources.                                                                       HTTPS, API
+API                                                                                                                                                              Gateway,
+                                                                                                                                                                 OAuth2
+
+VBMS       VBMS Core is a component of VBMS used to create and develop a Veteran's claim. It is the primary maintenance center for                   443 /       REST,
+Core UI    Veteran Service Representatives (VSRs). Core also includes the National Work Queue (NWQ) application.                                     8443        HTTPS
+#3356
+ ADG       The Automated Document Generator (ADG) System/Service is an application on the Benefits Integrated Platform. It is an                 443   REST
+ Service   automated backend process that is a document intake system handling the ingestion and processing of files supporting the
+ #3000     business of the Department of Veteran's Affairs. It was designed and built to replace the legacy Batch File Interface (BFI)
+           application as a part of the broader efforts to decommission Virtual VA (VVA). This system integrates with upstream partners and
+           eFolder to ensure that Veteran documents are available in the correct Veteran’s eFolder with the appropriate document metadata.
+
+           In support of the ADG system, the ADG management tool user interface provides a new feed, set up along with visibility to all
+           feeds, and their batch letters for VBA users to manage feeds and significantly reduce the requirement of development team support.
+
+           The purpose of the management tool allows authorized users to do the following: view all feeds, their batches, and the document
+           files within them, and perform remediation actions by mainly re-triggering a batch or document file after the batch or document has
+           previously failed five times. The tool also provides an accurate understanding of statistical information and an increased level of
+           visibility into historical information within the feeds of these batch letters contained in the application.
+
+
+
+Services Context (SvcV-1) (VASI APIs)
+
+
+
+
+State Transitions (OV-6b)
+
+Data Models
+Conceptual Data Viewpoint Model (DIV-1)
+Logical Data Viewpoint Model (DIV-2)
+Physical Data Viewpoint Model (DIV-3)
+
+Process View (Business Process Model)
+Main Business Process Model (OV-6d)
+
+FTI ECM-L High Level Process
+This OV-6d presents the high-level FTI ECML process across three lanes that preserve Secure Enclave isolation and IRS 1075 / IRC §6103 compliance.
+In the Automated Business Process, an upstream trigger initiates enclave processing: the FTI Letter Manager creates the final letter instance, renders the
+PDF, and stores it in the FTI File Repository (FFR); all FTI data and artifacts remain inside enclave storage and services. In the ECML Template Manager
+lane (clear environment), a LoB admin configures the FTI workflow, adds approved FTI templates, and binds storage to FFR—only template metadata and
+pointers are exposed to enclave consumers, never FTI content. In the Manual Business Process, a user creates a draft letter instance in the enclave UI,
+reviews and finalizes it, renders the final PDF, and stores it in FFR. Together these flows standardize automated and human-driven FTI correspondence
+while enforcing strict boundary controls, auditable events, and encrypted-at-rest/in-transit handling.
+FTI ECM-L Automated Process
+This OV6d diagram depicts the automated FTI letter generation flow initiated by ADG. ADG processes a batch of data files and calls the FTI ECML API to
+request letter generation. The API authenticates and forwards the request to the FTI Letter Manager Service inside the Secure Enclave, keeping all FTI
+processing within enclave boundaries.
+
+The Letter Manager first retrieves only the necessary template metadata from Template Manager in the clear environment via a controlled call, referencing
+template definitions held in the ECML database while preventing any FTI egress. Using the ADG input, the service populates the final letter instance,
+persists it, and updates its status to FINALIZED, emitting a Letter Instance Finalization event.
+
+The service then renders the PDF and stores the artifact in the FTI File Repository (FFR) within the enclave (encrypted storage, e.g., S3). On successful
+write, it updates the storage status and emits a Letter Stored event. Throughout the flow, all FTI content remains confined to enclave services and storage,
+while crossboundary interactions are limited to template metadata and auditable control signals, satisfying IRS 1075 and IRC §6103 requirements.
+FTI ECM-L Manual Process - Draft Creation
+The OV-6d manual draft creation flow shows how a VBMSCore user initiates FTI correspondence and keeps all sensitive data inside the Secure Enclave.
+From VBMSCore, the user launches the FTI Letter Manager UI, selects Create Letters, chooses a letter template, enters required FTI data, and selects
+Save and Continue. The enclaveresident FTI Letter Manager Service retrieves only template metadata from the clearenvironment Template Manager
+(which sources definitions from the ECML DB in BIP Proper), then populates the letter instance, saves it to the enclave FTI ECML DB, and updates status
+to DRAFT, emitting a Letter Draft Completed event. The user can then view/edit the draft in a contained subprocess: select the draft instance, render and
+review the draft PDF, optionally edit content, and save/continue, repeating as needed. Throughout, FTI content and draft artifacts never leave the enclave;
+only template metadata crosses the boundary, with actions authenticated, authorized, and fully audited to satisfy IRS 1075 and IRC §6103 requirements.
+
+
+
+
+FTI ECM-L Manual Process - Final Letter Creation
+This OV-6d depicts the manual finalization of an FTI letter inside the Secure Enclave. A Letter Finalizer logs into the FTI Letter Manager UI, opens the
+Review tab, and views the draft PDF in READY FOR REVIEW. If rejected, the process ends; if approved, the user selects Finalize, triggering the enclave-
+resident FTI Letter Manager Service to retrieve the draft’s data and template (referencing template metadata from the ECML DB in BIP Proper and draft
+data from the FTI ECML DB), populate the final instance, persist it, and set the status to FINALIZED, emitting a Letter Instance Finalized event. The
+service then renders the PDF and invokes the FTI File Repository (FFR) to store the artifact in the enclave S3-backed storage, after which it updates
+storage status and emits a Letter Instance Stored event. All FTI data and artifacts remain within enclave boundaries; only template metadata/pointers
+cross from the clear environment. Access is authenticated/authorized, activities are immutably logged, and processing adheres to IRS 1075 and IRC
+§6103 requirements.
+
+
+
+
+Process Sequence - Systems Event-Trace Description (SV-10c)
+This SV-10c sequence traces the automated FTI letter workflow from batch intake through final storage, with all FTI processing confined to the Secure
+Enclave. A Government Support Personnel uploads an FTI batch file to the designated S3 bucket (1), which emits an event (2) that triggers the ADG
+Service. ADG parses the batch and extracts documents (3), determines the feed and Line of Business (4), then calls the FTI ECML API to create letter
+instances with autoFinalize=true (5). The API forwards the request to the FTI Letter Manager (6), which retrieves the required template metadata from
+Template Manager (7–8) and creates the final letter instance (9). The instance status is updated to FINALIZED (10) and a LetterInstanceFinalizedEvent is
+emitted (11), enqueued (12), and dequeued by interested consumers (13). On success, a copy of the finalization event is published to the Letter
+Finalization Complete topic (14). The Letter Manager then renders the PDF (15), stores the artifact in the FFR (16), and updates storage status (17),
+emitting a LetterStoredEvent and repeating the event steps (11–14) for storage confirmation (18).
+
+If an error occurs, a LetterInstanceFinalizedFailureEvent is produced (19); the system logs the error and initiates retries for transient failures (20), and if
+maximum retries are exceeded an alert is raised for manual intervention (21). Throughout the sequence, only template metadata crosses from the clear
+environment; all FTI data, rendering, and storage occur inside enclave services and repositories, with authenticated calls, immutable logging, and event
+auditing to maintain IRS 1075 / IRC §6103 compliance.
+Implementation View
+Primary System Technologies (SV-9) (VASI Technology Components)
+Add the below statement and table to the architecture document. List any technologies used that are not on the SV-9 Master Table.
+
+For standard tools see VBMS SV-9 Master Table.
+
+  Software Type                      Software Vendor                     Software Name                            Software Version               TRM Link             TRM ID
+
+ Operating System                  Red Hat                           Red Hat Enterprise Linux (RHEL)             7.x                            Link                6367
+
+ Cloud Services/Server             AWS                               TEXTRACT                                    N/A                            N/A                 N/A
+ Virtualization
+
+
+
+
+Deployment View
+Environment Mapping
+The following table is an example of an environment mapping between VistA, CAPRI Proxy, and VBMS.
+
+  VistA                                         Proxy      eFolder          PII?    Claim Evidence API
+                                                                                    URL (PIV)
+  Environment                                   Name       Environment
+
+
+
+  VistA                                         Proxy      eFolder          PII?    Claim Evidence API
+                                                                                    URL (PIV)
+  Environment                                   Name       Environment
+
+
+DEVFEX -          https://capriauthsvrdev.va. DEV 800     TEST            No       https://vefs-claimevidence-         https://www.test.vbms.    Environment for initial integration and
+Development       gov/                                                             test.dev8.bip.va.gov/               aide.oit.va.gov/vbmsp2    testing for development teams.
+
+CHY0012 - UAT     https://capriauthsvrsqa.va. SQA 901     UAT             No       https://vefs-claimevidence-         https://www.uat.vbms.     Environment for formal integration
+Testing           gov/                                                             uat.stage8.bip.va.gov/              aide.oit.va.gov/vbmsp2    testing and user acceptance testing.
+
+CHY0012 - Pre-    https://capriauthsvrprepro   Pre-Prod   PRE-PROD        No       https://vefs-claimevidence-         https://www.pre.vbms.     Used in CAPRI for UAT-like testing
+Prod              d.va.gov:7003/                                                   preprod.prod8.bip.va.gov/           vba.va.gov/vbmsp2
+
+PROD              https://capriauthsvrprod.    Prod       PROD            Yes      https://vefs-claimevidence.                                   Target environment for live, production
+                  va.gov:7003/                                                     prod8.bip.va.gov/                                             operations.
+
+
+
+
+System Configuration
+>(Text) List deltas from BIP standard practices here. Be sure to include specific feature flags and key properties
+
+
+System Monitoring and Metrics
+>(Text) List deltas from BIP standard practices here
+
+
+System Logging and Auditing
+>(Text) List deltas from BIP standard practices here
+
+
+Security Strategy
+>(Text) List deltas from BIP standard practices here
+
